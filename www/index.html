@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vehicle Log Book</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      margin: 0;
+      padding: 14px;
+      color: #1f2937;
+    }
+    .card {
+      max-width: 560px;
+      margin: 0 auto 16px auto;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    h2, h3 {
+      margin-top: 0;
+      color: #111827;
+      border-bottom: 1px solid #e5e7eb;
+      padding-bottom: 8px;
+    }
+    h2 { font-size: 20px; }
+    h3 { font-size: 16px; margin-top: 6px; }
+    .row {
+      margin-bottom: 10px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #374151;
+    }
+    input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 9px 10px;
+      font-size: 15px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #fff;
+    }
+    .btn {
+      width: 100%;
+      padding: 11px;
+      font-size: 15px;
+      font-weight: bold;
+      color: #fff;
+      background: #2563eb;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+    .btn:active { background: #1d4ed8; }
+    .btn-save {
+      background: #059669;
+      margin-top: 8px;
+    }
+    .btn-save:active { background: #047857; }
+    .btn-clear {
+      background: #dc2626;
+      margin-top: 8px;
+      font-size: 13px;
+      padding: 8px;
+    }
+    .result-box {
+      margin-top: 14px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .res-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 0;
+      border-bottom: 1px dashed #e2e8f0;
+      font-size: 14px;
+    }
+    .res-item:last-child { border-bottom: none; }
+    .res-val {
+      font-weight: 700;
+      color: #0f172a;
+      text-align: right;
+    }
+    .next-calc-box {
+      margin-top: 14px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .next-calc-title {
+      font-weight: 700;
+      font-size: 15px;
+      color: #1e3a8a;
+      margin-bottom: 8px;
+    }
+    .badge-ok {
+      background: #dcfce7;
+      color: #166534;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .badge-warn {
+      background: #fee2e2;
+      color: #991b1b;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .badge-na {
+      background: #e2e8f0;
+      color: #334155;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .month-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #f8fafc;
+    }
+    .month-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      font-size: 15px;
+    }
+    .detail-line {
+      font-size: 13px;
+      color: #334155;
+      margin: 4px 0;
+    }
+    .small-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .btn-del {
+      background: #ef4444;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .note {
+      font-size: 12px;
+      color: #64748b;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Vehicle Log Book</h2>
+
+    <div class="row">
+      <label for="monthLabel">Month</label>
+      <input type="text" id="monthLabel" value="January" placeholder="Enter month name (e.g. January)" oninput="calculateCurrent()" />
+    </div>
+
+    <div class="row">
+      <label for="openingMeter">1. Opening Meter Reading</label>
+      <input type="number" step="any" id="openingMeter" placeholder="Enter opening meter reading" oninput="calculateCurrent()" />
+    </div>
+
+    <div class="row">
+      <label for="closingMeter">2. Closing Meter Reading</label>
+      <input type="number" step="any" id="closingMeter" placeholder="Enter closing meter reading" oninput="calculateCurrent()" />
+    </div>
+
+    <div class="row">
+      <label for="prevFuelFillKm">Previous Month Fuel Filling KM (Default from last month)</label>
+      <input type="number" step="any" id="prevFuelFillKm" placeholder="Enter previous month fuel fill KM" oninput="calculateCurrent()" />
+    </div>
+
+    <div class="row">
+      <label for="currFuelFillKm">Current Month Fuel Filling KM</label>
+      <input type="number" step="any" id="currFuelFillKm" placeholder="Enter current month fuel fill KM" oninput="calculateCurrent()" />
+    </div>
+
+    <div class="row">
+      <label for="nextMonthFillKm">Next Month Fuel Filling KM (for 11-13 check)</label>
+      <input type="number" step="any" id="nextMonthFillKm" placeholder="Optional: next month fuel fill KM" oninput="calculateCurrent()" />
+    </div>
+
+    <div class="row">
+      <label for="openingFuel">Opening Balance of Fuel (L)</label>
+      <input type="number" step="any" id="openingFuel" placeholder="Enter opening balance of fuel" oninput="calculateCurrent()" />
+    </div>
+
+    <div class="row">
+      <label for="fuelPurchased">Fuel Purchased During the Month (L)</label>
+      <input type="number" step="any" id="fuelPurchased" placeholder="Enter fuel purchased during the month" oninput="calculateCurrent()" />
+    </div>
+
+    <button class="btn" onclick="calculateCurrent()">Calculate</button>
+    <button class="btn btn-save" onclick="saveMonthRecord()">Save &amp; Move to Next Month</button>
+
+    <div class="result-box">
+      <div class="res-item">
+        <span>Opening meter reading</span>
+        <span class="res-val" id="outOpeningMeter">0 (0)</span>
+      </div>
+      <div class="res-item">
+        <span>Closing meter reading</span>
+        <span class="res-val" id="outClosingMeter">0 (0)</span>
+      </div>
+      <div class="res-item">
+        <span>Km covered</span>
+        <span class="res-val" id="outKmCovered">0 (0)</span>
+      </div>
+      <div class="res-item">
+        <span>Average mileage (|CurrFill - PrevFill| / Purchased L)</span>
+        <span class="res-val" id="outAvgMileage">0 (0)</span>
+      </div>
+      <div class="res-item">
+        <span>Opening balance of fuel</span>
+        <span class="res-val" id="outOpeningFuel">0 (0)</span>
+      </div>
+      <div class="res-item">
+        <span>Fuel purchased during the month</span>
+        <span class="res-val" id="outFuelPurchased">0 (0)</span>
+      </div>
+      <div class="res-item">
+        <span>Fuel usage during the month (Km covered / Avg mileage)</span>
+        <span class="res-val" id="outFuelUsage">0 (0)</span>
+      </div>
+      <div class="res-item">
+        <span>Closing balance of fuel (Opening + Purchased - Usage)</span>
+        <span class="res-val" id="outClosingFuel">0 (0)</span>
+      </div>
+      <div class="res-item">
+        <span>Km received</span>
+        <span class="res-val" id="outKmReceived">0 (0)</span>
+      </div>
+    </div>
+
+    <div class="next-calc-box">
+      <div class="next-calc-title" id="nextCalcHeading">Next Month Calculation (February)</div>
+      <div class="res-item">
+        <span>Calculated Value</span>
+        <span class="res-val" id="nextCalcValue">0 (0)</span>
+      </div>
+      <div class="res-item">
+        <span>11 - 13 Mileage Check</span>
+        <span class="res-val" id="nextCalcStatus"><span class="badge-na">Enter Next Month Fill KM</span></span>
+      </div>
+      <div class="note" id="nextCalcFormulaNote" style="margin-top:6px;">
+        |Closing Meter - Next Month Fuel Filling KM| / Closing Balance of Fuel
+      </div>
+    </div>
+
+    <div class="note">
+      * Decimal &lt; 0.5 rounds down; decimal &gt;= 0.5 rounds up. Exact decimal shown in (brackets).
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Monthly Analysis (Target Range: 11 - 13)</h3>
+    <div id="analysisList"></div>
+    <button class="btn btn-clear" onclick="clearAllRecords()">Clear All Saved Months</button>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "vehicle_log_months_v6";
+    const MONTHS = [
+      "January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December"
+    ];
+
+    function formatExact(num) {
+      if (!isFinite(num)) return "0";
+      return Number(num.toFixed(2)).toString();
+    }
+
+    function customRound(num) {
+      if (!isFinite(num)) return 0;
+      const absVal = Math.abs(num);
+      const floorVal = Math.floor(absVal);
+      const fraction = absVal - floorVal;
+      return fraction < 0.5 ? floorVal : Math.ceil(absVal);
+    }
+
+    function formatWithBracket(num) {
+      if (!isFinite(num)) return "0 (0)";
+      const rounded = customRound(num);
+      const exact = formatExact(num);
+      return rounded + " (" + exact + ")";
+    }
+
+    function getNextMonthName(currentMonthName, recordCount) {
+      recordCount = recordCount || 0;
+      const clean = (currentMonthName || "").trim();
+      const idx = MONTHS.findIndex(function(m) { return m.toLowerCase() === clean.toLowerCase(); });
+      if (idx !== -1) {
+        return MONTHS[(idx + 1) % MONTHS.length];
+      }
+      return MONTHS[(recordCount + 1) % MONTHS.length] || "Next Month";
+    }
+
+    function parseOptionalPositive(val) {
+      if (val === "" || val === null || val === undefined) return null;
+      const n = parseFloat(val);
+      return isNaN(n) ? null : Math.abs(n);
+    }
+
+    function computeValues(data, fallbackPrevFillKm) {
+      if (fallbackPrevFillKm === undefined) fallbackPrevFillKm = null;
+      const openM = Math.abs(parseFloat(data.openingMeter) || 0);
+      const closeM = Math.abs(parseFloat(data.closingMeter) || 0);
+      const prevFillInput = parseOptionalPositive(data.prevFuelFillKm);
+      const prevFillKm = prevFillInput !== null ? prevFillInput : fallbackPrevFillKm;
+      const currFillKm = parseOptionalPositive(data.currFuelFillKm);
+      const nextFillKm = parseOptionalPositive(data.nextMonthFillKm);
+      const openFuel = Math.abs(parseFloat(data.openingFuel) || 0);
+      const purchased = Math.abs(parseFloat(data.fuelPurchased) || 0);
+
+      const kmCovered = Math.abs(closeM - openM);
+
+      // Average mileage = |currFillKm - prevFillKm| / purchased liters
+      let avgMileage = 0;
+      if (prevFillKm !== null && currFillKm !== null && purchased > 0) {
+        avgMileage = Math.abs(currFillKm - prevFillKm) / purchased;
+      }
+
+      // Usage of fuel = kmCovered / avgMileage
+      const fuelUsageMonth = avgMileage > 0 ? Math.abs(kmCovered / avgMileage) : 0;
+
+      // Closing balance of fuel = openingFuel + purchased - fuelUsageMonth
+      const closingBalanceRaw = openFuel + purchased - fuelUsageMonth;
+      const closingBalanceFuel = Math.abs(closingBalanceRaw);
+
+      // Km received = kmCovered / fuelUsageMonth
+      const kmReceived = fuelUsageMonth > 0 ? Math.abs(kmCovered / fuelUsageMonth) : 0;
+
+      // Next month calculation check (11 - 13)
+      const refNextFill = nextFillKm !== null ? nextFillKm : currFillKm;
+      let nextCalcValue = null;
+      let inRange = false;
+      let kmDiff = 0;
+
+      if (refNextFill !== null && closingBalanceFuel > 0) {
+        kmDiff = Math.abs(closeM - refNextFill);
+        nextCalcValue = Math.abs(kmDiff / closingBalanceFuel);
+        inRange = nextCalcValue >= 11 && nextCalcValue <= 13;
+      }
+
+      return {
+        month: data.month || "",
+        nextMonthName: getNextMonthName(data.month || "January"),
+        openM: openM,
+        closeM: closeM,
+        prevFillKm: prevFillKm,
+        currFillKm: currFillKm,
+        nextFillKm: nextFillKm,
+        refNextFill: refNextFill,
+        openFuel: openFuel,
+        purchased: purchased,
+        kmCovered: kmCovered,
+        avgMileage: avgMileage,
+        fuelUsageMonth: fuelUsageMonth,
+        closingBalanceRaw: closingBalanceRaw,
+        closingBalanceFuel: closingBalanceFuel,
+        kmReceived: kmReceived,
+        kmDiff: kmDiff,
+        nextCalcValue: nextCalcValue,
+        inRange: inRange
+      };
+    }
+
+    function getFormData() {
+      return {
+        month: document.getElementById("monthLabel").value.trim(),
+        openingMeter: document.getElementById("openingMeter").value,
+        closingMeter: document.getElementById("closingMeter").value,
+        prevFuelFillKm: document.getElementById("prevFuelFillKm").value,
+        currFuelFillKm: document.getElementById("currFuelFillKm").value,
+        nextMonthFillKm: document.getElementById("nextMonthFillKm").value,
+        openingFuel: document.getElementById("openingFuel").value,
+        fuelPurchased: document.getElementById("fuelPurchased").value
+      };
+    }
+
+    function calculateCurrent() {
+      const records = loadRecords();
+      const lastSavedCurrFill = records.length ? computeValues(records[records.length - 1]).currFillKm : null;
+      const res = computeValues(getFormData(), lastSavedCurrFill);
+
+      document.getElementById("outOpeningMeter").innerText = formatWithBracket(res.openM);
+      document.getElementById("outClosingMeter").innerText = formatWithBracket(res.closeM);
+      document.getElementById("outKmCovered").innerText = formatWithBracket(res.kmCovered);
+      document.getElementById("outAvgMileage").innerText = formatWithBracket(res.avgMileage);
+      document.getElementById("outOpeningFuel").innerText = formatWithBracket(res.openFuel);
+      document.getElementById("outFuelPurchased").innerText = formatWithBracket(res.purchased);
+      document.getElementById("outFuelUsage").innerText = formatWithBracket(res.fuelUsageMonth);
+      document.getElementById("outClosingFuel").innerText = formatWithBracket(res.closingBalanceFuel);
+      document.getElementById("outKmReceived").innerText = formatWithBracket(res.kmReceived);
+
+      document.getElementById("nextCalcHeading").innerText = "Next Month Calculation (" + res.nextMonthName + ")";
+
+      const valEl = document.getElementById("nextCalcValue");
+      const statusEl = document.getElementById("nextCalcStatus");
+      const noteEl = document.getElementById("nextCalcFormulaNote");
+
+      if (res.nextCalcValue !== null && res.refNextFill !== null) {
+        valEl.innerText = formatWithBracket(res.nextCalcValue);
+        const cls = res.inRange ? "badge-ok" : "badge-warn";
+        const lbl = res.inRange ? "Yes - Within 11-13" : "No - Outside 11-13";
+        statusEl.innerHTML = '<span class="' + cls + '">' + lbl + '</span>';
+        noteEl.innerText = "|" + formatExact(res.closeM) + " - " + formatExact(res.refNextFill) + "| = " + formatExact(res.kmDiff) + " / " + formatExact(res.closingBalanceFuel) + " = " + formatWithBracket(res.nextCalcValue);
+      } else {
+        valEl.innerText = "0 (0)";
+        statusEl.innerHTML = '<span class="badge-na">Enter Next Month Fill KM</span>';
+        noteEl.innerText = "|Closing Meter - Next Month Fuel Filling KM| / Closing Balance of Fuel";
+      }
+    }
+
+    function loadRecords() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveRecords(records) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    }
+
+    function prepareNextMonthForm(savedCalc, records) {
+      const nextMonth = getNextMonthName(savedCalc.month, records.length);
+      document.getElementById("monthLabel").value = nextMonth;
+      document.getElementById("openingMeter").value = formatExact(savedCalc.closeM);
+      document.getElementById("openingFuel").value = formatExact(savedCalc.closingBalanceFuel);
+      document.getElementById("prevFuelFillKm").value = savedCalc.currFillKm !== null ? formatExact(savedCalc.currFillKm) : "";
+      document.getElementById("closingMeter").value = "";
+      document.getElementById("currFuelFillKm").value = "";
+      document.getElementById("nextMonthFillKm").value = "";
+      document.getElementById("fuelPurchased").value = "";
+      calculateCurrent();
+    }
+
+    function saveMonthRecord() {
+      const records = loadRecords();
+      const raw = getFormData();
+      const monthName = raw.month || MONTHS[records.length % MONTHS.length] || ("Month " + (records.length + 1));
+      const entry = Object.assign({}, raw, { month: monthName });
+      const lastCurrFill = records.length ? computeValues(records[records.length - 1]).currFillKm : null;
+      const savedCalc = computeValues(entry, lastCurrFill);
+
+      records.push(entry);
+      saveRecords(records);
+      renderAnalysis();
+      prepareNextMonthForm(savedCalc, records);
+      alert(monthName + " saved! Moved automatically to " + document.getElementById("monthLabel").value + ".");
+    }
+
+    function deleteRecord(index) {
+      const records = loadRecords();
+      records.splice(index, 1);
+      saveRecords(records);
+      renderAnalysis();
+      calculateCurrent();
+    }
+
+    function clearAllRecords() {
+      if (confirm("Delete all saved months?")) {
+        localStorage.removeItem(STORAGE_KEY);
+        document.getElementById("monthLabel").value = "January";
+        document.getElementById("openingMeter").value = "";
+        document.getElementById("closingMeter").value = "";
+        document.getElementById("prevFuelFillKm").value = "";
+        document.getElementById("currFuelFillKm").value = "";
+        document.getElementById("nextMonthFillKm").value = "";
+        document.getElementById("openingFuel").value = "";
+        document.getElementById("fuelPurchased").value = "";
+        calculateCurrent();
+        renderAnalysis();
+      }
+    }
+
+    function renderAnalysis() {
+      const container = document.getElementById("analysisList");
+      const records = loadRecords();
+
+      if (!records.length) {
+        container.innerHTML = '<div class="note">No months saved yet. Enter a month\'s details and tap "Save &amp; Move to Next Month".</div>';
+        return;
+      }
+
+      let lastFill = null;
+      const computed = records.map(function(r) {
+        const calc = computeValues(r, lastFill);
+        if (calc.currFillKm !== null) {
+          lastFill = calc.currFillKm;
+        }
+        return calc;
+      });
+
+      container.innerHTML = computed.map(function(item, idx) {
+        const nextRecordCurrFill = (idx + 1 < computed.length && computed[idx + 1].currFillKm !== null)
+          ? computed[idx + 1].currFillKm
+          : null;
+        const refKm = item.nextFillKm !== null ? item.nextFillKm : nextRecordCurrFill;
+
+        let badgeHtml = '<span class="badge-na">No Next Fill KM</span>';
+        let calcLine = "Next month fuel filling KM not entered yet.";
+        let valText = "0 (0)";
+
+        if (refKm !== null && item.closingBalanceFuel > 0) {
+          const kmDiff = Math.abs(item.closeM - refKm);
+          const ratio = Math.abs(kmDiff / item.closingBalanceFuel);
+          const ok = ratio >= 11 && ratio <= 13;
+          valText = formatWithBracket(ratio);
+          badgeHtml = ok
+            ? '<span class="badge-ok">Yes (11-13): ' + valText + '</span>'
+            : '<span class="badge-warn">No (11-13): ' + valText + '</span>';
+          calcLine = "|Closing KM (" + formatExact(item.closeM) + ") - Next Fill KM (" + formatExact(refKm) + ")| = " + formatExact(kmDiff) + " / Closing Fuel (" + formatExact(item.closingBalanceFuel) + ") = <b>" + valText + "</b>";
+        }
+
+        return (
+          '<div class="month-card">' +
+            '<div class="month-header">' +
+              '<span>' + item.month + ' -&gt; Next Month Calculation (' + item.nextMonthName + ')</span>' +
+              badgeHtml +
+            '</div>' +
+            '<div class="detail-line">Opening KM: <b>' + formatWithBracket(item.openM) + '</b> | Closing KM: <b>' + formatWithBracket(item.closeM) + '</b> | KM Covered: <b>' + formatWithBracket(item.kmCovered) + '</b></div>' +
+            '<div class="detail-line">Prev Fill KM: <b>' + (item.prevFillKm !== null ? formatWithBracket(item.prevFillKm) : "0 (0)") + '</b> | Curr Fill KM: <b>' + (item.currFillKm !== null ? formatWithBracket(item.currFillKm) : "0 (0)") + '</b> | Avg Mileage: <b>' + formatWithBracket(item.avgMileage) + '</b></div>' +
+            '<div class="detail-line">Opening Fuel: <b>' + formatWithBracket(item.openFuel) + '</b> | Purchased: <b>' + formatWithBracket(item.purchased) + '</b> | Usage: <b>' + formatWithBracket(item.fuelUsageMonth) + '</b></div>' +
+            '<div class="detail-line">Closing Fuel: <b>' + formatWithBracket(item.closingBalanceFuel) + '</b> | KM Received: <b>' + formatWithBracket(item.kmReceived) + '</b></div>' +
+            '<div class="detail-line">' + calcLine + '</div>' +
+            '<div class="small-actions">' +
+              '<button class="btn-del" onclick="deleteRecord(' + idx + ')">Delete</button>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join("");
+    }
+
+    calculateCurrent();
+    renderAnalysis();
+  </script>
+</body>
+</html>
